@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AQI Predictor 🌿</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #e8f5e9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    h1 { color: #2e7d32; margin-bottom: 8px; }
+    p.subtitle { color: #777; margin-bottom: 24px; font-size: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    label { font-size: 13px; color: #555; display: block; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    input:focus { outline: none; border-color: #66bb6a; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #1b5e20; }
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      display: none;
+    }
+    .good { background: #c8e6c9; color: #1b5e20; }
+    .moderate { background: #fff9c4; color: #f57f17; }
+    .poor { background: #ffccbc; color: #bf360c; }
+    .severe { background: #ffcdd2; color: #b71c1c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🌿 AQI Predictor</h1>
+    <p class="subtitle">Enter air quality parameters to predict the AQI</p>
+    <div class="grid">
+      <div><label>PM2.5 (µg/m³)</label><input type="number" id="pm25" placeholder="e.g. 45"></div>
+      <div><label>PM10 (µg/m³)</label><input type="number" id="pm10" placeholder="e.g. 80"></div>
+      <div><label>NO (µg/m³)</label><input type="number" id="no" placeholder="e.g. 10"></div>
+      <div><label>NO2 (µg/m³)</label><input type="number" id="no2" placeholder="e.g. 25"></div>
+      <div><label>NOx (ppb)</label><input type="number" id="nox" placeholder="e.g. 30"></div>
+      <div><label>NH3 (µg/m³)</label><input type="number" id="nh3" placeholder="e.g. 15"></div>
+      <div><label>CO (mg/m³)</label><input type="number" id="co" placeholder="e.g. 1.2"></div>
+      <div><label>SO2 (µg/m³)</label><input type="number" id="so2" placeholder="e.g. 20"></div>
+      <div><label>O3 (µg/m³)</label><input type="number" id="o3" placeholder="e.g. 50"></div>
+      <div><label>Benzene (µg/m³)</label><input type="number" id="benzene" placeholder="e.g. 5"></div>
+      <div><label>Toluene (µg/m³)</label><input type="number" id="toluene" placeholder="e.g. 8"></div>
+      <div><label>Xylene (µg/m³)</label><input type="number" id="xylene" placeholder="e.g. 3"></div>
+    </div>
+    <button onclick="predict()">Predict AQI</button>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function predict() {
+      const fields = ['pm25','pm10','no','no2','nox','nh3','co','so2','o3','benzene','toluene','xylene'];
+      const data = {};
+      for (let f of fields) {
+        const val = document.getElementById(f).value;
+        if (val === '') { alert('Please fill all fields!'); return; }
+        data[f] = parseFloat(val);
+      }
+      const res = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+      const aqi = result.aqi;
+      const box = document.getElementById('result');
+      box.style.display = 'block';
+      if (aqi <= 50) {
+        box.className = 'result good';
+        box.innerHTML = `AQI: ${aqi} — Good 😊`;
+      } else if (aqi <= 100) {
+        box.className = 'result moderate';
+        box.innerHTML = `AQI: ${aqi} — Moderate 😐`;
+      } else if (aqi <= 200) {
+        box.className = 'result poor';
+        box.innerHTML = `AQI: ${aqi} — Poor 😷`;
+      } else {
+        box.className = 'result severe';
+        box.innerHTML = `AQI: ${aqi} — Severe ☠️`;
+      }
+    }
+  </script>
+</body>
+</html>
